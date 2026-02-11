@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Un Mensaje Especial Para Ti ✨</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            overflow-x: hidden;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        #canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .welcome-screen {
+            text-align: center;
+            color: white;
+            animation: fadeInScale 1s ease-out;
+        }
+
+        .welcome-screen h1 {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 20px rgba(0,0,0,0.3);
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border: none;
+            padding: 20px 50px;
+            font-size: 1.2em;
+            color: white;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+            font-weight: bold;
+            margin-top: 30px;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+        }
+
+        .message-container {
+            display: none;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: slideInUp 0.8s ease-out;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .message-container.active {
+            display: block;
+        }
+
+        .letter-content {
+            font-size: 1.2em;
+            line-height: 1.8;
+            color: #333;
+            margin-bottom: 30px;
+        }
+
+        .letter-content p {
+            margin-bottom: 20px;
+            animation: fadeIn 0.8s ease-out forwards;
+            opacity: 0;
+        }
+
+        .letter-content p:nth-child(1) { animation-delay: 0.3s; }
+        .letter-content p:nth-child(2) { animation-delay: 0.8s; }
+        .letter-content p:nth-child(3) { animation-delay: 1.3s; }
+        .letter-content p:nth-child(4) { animation-delay: 1.8s; }
+
+        .signature {
+            text-align: right;
+            font-style: italic;
+            font-size: 1.3em;
+            color: #667eea;
+            margin-top: 30px;
+            animation: fadeIn 0.8s ease-out 2.3s forwards;
+            opacity: 0;
+        }
+
+        .floating-hearts {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 3;
+        }
+
+        .heart {
+            position: absolute;
+            color: #ff6b9d;
+            font-size: 20px;
+            animation: floatUp 4s ease-in infinite;
+            opacity: 0;
+        }
+
+        .interactive-3d {
+            width: 200px;
+            height: 200px;
+            margin: 30px auto;
+            perspective: 1000px;
+            animation: fadeIn 0.8s ease-out 2.8s forwards;
+            opacity: 0;
+        }
+
+        .cube {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: rotateCube 20s infinite linear;
+        }
+
+        .cube-face {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3em;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.8), rgba(118, 75, 162, 0.8));
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(5px);
+        }
+
+        .cube-face.front  { transform: rotateY(0deg) translateZ(100px); }
+        .cube-face.back   { transform: rotateY(180deg) translateZ(100px); }
+        .cube-face.right  { transform: rotateY(90deg) translateZ(100px); }
+        .cube-face.left   { transform: rotateY(-90deg) translateZ(100px); }
+        .cube-face.top    { transform: rotateX(90deg) translateZ(100px); }
+        .cube-face.bottom { transform: rotateX(-90deg) translateZ(100px); }
+
+        .surprise-btn {
+            background: linear-gradient(135deg, #ffa751 0%, #ffe259 100%);
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1em;
+            color: #333;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+            font-weight: bold;
+            margin-top: 20px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .surprise-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .surprise-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .surprise-overlay.active {
+            display: flex;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .surprise-content {
+            text-align: center;
+            color: white;
+            padding: 40px;
+        }
+
+        .surprise-text {
+            font-size: 3em;
+            margin-bottom: 30px;
+            animation: scaleIn 0.8s ease-out;
+        }
+
+        .firework {
+            position: absolute;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            animation: explode 1s ease-out forwards;
+        }
+
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes floatUp {
+            0% {
+                opacity: 0;
+                transform: translateY(0) rotate(0deg);
+            }
+            50% {
+                opacity: 1;
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-100vh) rotate(360deg);
+            }
+        }
+
+        @keyframes rotateCube {
+            from {
+                transform: rotateX(0deg) rotateY(0deg);
+            }
+            to {
+                transform: rotateX(360deg) rotateY(360deg);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            }
+            50% {
+                transform: scale(1.05);
+                box-shadow: 0 15px 40px rgba(255, 167, 81, 0.5);
+            }
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.5);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes explode {
+            to {
+                transform: translate(var(--x), var(--y));
+                opacity: 0;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .welcome-screen h1 {
+                font-size: 2em;
+            }
+            .message-container {
+                padding: 30px 20px;
+            }
+            .letter-content {
+                font-size: 1em;
+            }
+            .interactive-3d {
+                width: 150px;
+                height: 150px;
+            }
+            .cube-face {
+                width: 150px;
+                height: 150px;
+            }
+            .cube-face.front, .cube-face.back, .cube-face.right, 
+            .cube-face.left, .cube-face.top, .cube-face.bottom {
+                transform-origin: center;
+            }
+            .cube-face.front  { transform: rotateY(0deg) translateZ(75px); }
+            .cube-face.back   { transform: rotateY(180deg) translateZ(75px); }
+            .cube-face.right  { transform: rotateY(90deg) translateZ(75px); }
+            .cube-face.left   { transform: rotateY(-90deg) translateZ(75px); }
+            .cube-face.top    { transform: rotateX(90deg) translateZ(75px); }
+            .cube-face.bottom { transform: rotateX(-90deg) translateZ(75px); }
+            .surprise-text {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="canvas"></canvas>
+    <div class="floating-hearts" id="hearts"></div>
+
+    <div class="container">
+        <div class="welcome-screen" id="welcomeScreen">
+            <h1>✨ Algo Especial Te Espera ✨</h1>
+            <p style="font-size: 1.2em; margin-top: 20px;">Toca el corazón si te atreves a descubrirlo...</p>
+            <button class="start-btn" onclick="startExperience()">❤️ Abrir</button>
+        </div>
+
+        <div class="message-container" id="messageContainer">
+            <div class="letter-content">
+                <p>En un mundo lleno de momentos fugaces, hay algo que permanece...</p>
+                
+                <p>Cada vez que te veo sonreír, el tiempo se detiene. Cada palabra que compartimos construye algo más grande que nosotros mismos.</p>
+                
+                <p>No necesito palabras complicadas para expresar lo que siento. Solo necesito que sepas que en medio del caos del mundo, encontrarte fue como encontrar un pedazo de paz.</p>
+                
+                <p>Este mensaje es simple pero real: eres importante para mí de maneras que aún estoy descubriendo.</p>
+            </div>
+
+            <div class="interactive-3d">
+                <div class="cube">
+                    <div class="cube-face front">💖</div>
+                    <div class="cube-face back">✨</div>
+                    <div class="cube-face right">🌟</div>
+                    <div class="cube-face left">💫</div>
+                    <div class="cube-face top">🌙</div>
+                    <div class="cube-face bottom">⭐</div>
+                </div>
+            </div>
+
+            <div class="signature">Con cariño sincero 💕</div>
+
+            <center>
+                <button class="surprise-btn" onclick="showSurprise()">🎁 Una Sorpresa Más...</button>
+            </center>
+        </div>
+    </div>
+
+    <div class="surprise-overlay" id="surpriseOverlay">
+        <div class="surprise-content">
+            <div class="surprise-text">
+                ✨ Eres Increíble ✨
+            </div>
+            <p style="font-size: 1.5em; max-width: 500px; margin: 0 auto;">
+                Y esto es solo el comienzo de todos los momentos especiales que podemos crear juntos
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Particles system
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 3 + 1;
+                this.speedX = Math.random() * 2 - 1;
+                this.speedY = Math.random() * 2 - 1;
+                this.color = `hsl(${Math.random() * 60 + 280}, 70%, 70%)`;
+            }
+
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+
+                if (this.x > canvas.width || this.x < 0) this.speedX *= -1;
+                if (this.y > canvas.height || this.y < 0) this.speedY *= -1;
+            }
+
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        const particles = [];
+        for (let i = 0; i < 100; i++) {
+            particles.push(new Particle());
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            particles.forEach(particle => {
+                particle.update();
+                particle.draw();
+            });
+
+            // Draw connections
+            particles.forEach((p1, i) => {
+                particles.slice(i + 1).forEach(p2 => {
+                    const dx = p1.x - p2.x;
+                    const dy = p1.y - p2.y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+
+                    if (distance < 100) {
+                        ctx.strokeStyle = `rgba(255, 255, 255, ${0.2 - distance / 500})`;
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(p1.x, p1.y);
+                        ctx.lineTo(p2.x, p2.y);
+                        ctx.stroke();
+                    }
+                });
+            });
+
+            requestAnimationFrame(animateParticles);
+        }
+
+        animateParticles();
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        // Floating hearts
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.className = 'heart';
+            heart.textContent = '❤️';
+            heart.style.left = Math.random() * 100 + '%';
+            heart.style.animationDelay = Math.random() * 2 + 's';
+            heart.style.fontSize = (Math.random() * 20 + 15) + 'px';
+            document.getElementById('hearts').appendChild(heart);
+
+            setTimeout(() => heart.remove(), 4000);
+        }
+
+        setInterval(createHeart, 300);
+
+        function startExperience() {
+            document.getElementById('welcomeScreen').style.display = 'none';
+            document.getElementById('messageContainer').classList.add('active');
+        }
+
+        function showSurprise() {
+            const overlay = document.getElementById('surpriseOverlay');
+            overlay.classList.add('active');
+            
+            // Create fireworks
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    createFirework();
+                }, i * 100);
+            }
+
+            setTimeout(() => {
+                overlay.classList.remove('active');
+            }, 5000);
+        }
+
+        function createFirework() {
+            const colors = ['#ff6b9d', '#c44569', '#f8b500', '#feca57', '#ff9ff3'];
+            const x = Math.random() * window.innerWidth;
+            const y = Math.random() * window.innerHeight;
+
+            for (let i = 0; i < 30; i++) {
+                const firework = document.createElement('div');
+                firework.className = 'firework';
+                firework.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                firework.style.left = x + 'px';
+                firework.style.top = y + 'px';
+                
+                const angle = (Math.PI * 2 * i) / 30;
+                const velocity = 100 + Math.random() * 100;
+                const xVel = Math.cos(angle) * velocity;
+                const yVel = Math.sin(angle) * velocity;
+                
+                firework.style.setProperty('--x', xVel + 'px');
+                firework.style.setProperty('--y', yVel + 'px');
+                
+                document.body.appendChild(firework);
+                
+                setTimeout(() => firework.remove(), 1000);
+            }
+        }
+
+        // Mouse interaction with particles
+        canvas.addEventListener('mousemove', (e) => {
+            for (let i = 0; i < 5; i++) {
+                particles.push(new Particle());
+                particles[particles.length - 1].x = e.clientX;
+                particles[particles.length - 1].y = e.clientY;
+            }
+            
+            if (particles.length > 150) {
+                particles.splice(0, 5);
+            }
+        });
+
+        // Touch interaction
+        canvas.addEventListener('touchmove', (e) => {
+            const touch = e.touches[0];
+            for (let i = 0; i < 3; i++) {
+                particles.push(new Particle());
+                particles[particles.length - 1].x = touch.clientX;
+                particles[particles.length - 1].y = touch.clientY;
+            }
+            
+            if (particles.length > 150) {
+                particles.splice(0, 3);
+            }
+        });
+    </script>
+</body>
+</html>
